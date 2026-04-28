@@ -269,14 +269,14 @@ MACRO tt_um_c4m_spsram_direct
     USE GROUND ;
     PORT
       LAYER met4 ;
-        RECT 69.300 2.000 80.300 109.520 ;
+        RECT 21.4 2.000 32.4 109.520 ;
     END
   END VGND
   PIN VDPWR
     USE POWER ;
     PORT
       LAYER met4 ;
-        RECT 80.700 2.000 91.700 109.520 ;
+        RECT 10.0 2.000 21.0 109.520 ;
     END
   END VDPWR
 END tt_um_c4m_spsram_direct

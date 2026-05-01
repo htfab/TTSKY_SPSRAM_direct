@@ -49,6 +49,7 @@ idx_error = kldb.layer(66, 25)
 w_ch = 0.17
 minw_impl = 0.38
 mins_impl = 0.38
+minenc_diff_impl = 0.125
 mins_polylicon_psdm = 0.11
 minw_npc = 0.27
 minenc = 0.1
@@ -104,26 +105,34 @@ for cell in kldb.each_cell():
     cell.shapes(idx_npc).insert(r)
 
     #
-    ## Remove psdm too close to poly licon
+    ## Remove psdm too close to or covering poly licon
     #
+    r_diff = pya.Region(cell.shapes(idx_diff))
     r_psdm = pya.Region(cell.shapes(idx_psdm))
     r_nsdm = pya.Region(cell.shapes(idx_nsdm))
     r_licon = pya.Region(cell.shapes(idx_licon))
     r_poly = pya.Region(cell.shapes(idx_poly))
 
+    # Don't remove psdm needed for diff enclosure
+    r_keep = r_diff.sized(1000*minenc_diff_impl)
+
     # Select licon with distance from psdm smaller or equal minimum
     r_polylicon = r_licon & r_poly
+    r_close = r_polylicon.interacting(r_psdm.sized(1000*mins_polylicon_psdm - 1))
 
-    r_inside = r_polylicon.inside(r_psdm.sized(1))
-    r_close = r_polylicon.interacting(r_psdm.sized(1000*mins_polylicon_psdm))
-    # Ignore inside
-    r_close -= r_inside
+    # Size big enough so it meets min. area even after trimmed by r_keep
+    r_remove = r_close.sized(1000*0.40) - r_keep
+
+    # Remove slivers and fill min space violations
+    size_sliver = 1000*0.5*minw_impl - 1
+    size_fill = 1000*0.5*mins_impl - 1
+    r_remove.size(-size_sliver).size(size_sliver + size_fill).size(-size_fill)
 
     # Remove with min space distance
-    r_psdm -= r_close.sized(1000*mins_polylicon_psdm)
+    r_psdm -= r_remove
 
-    # Remove slivers
-    r_psdm.size(-1000*0.5*mins_impl + 1).size(1000*0.5*mins_impl - 1)
+    # Remove slivers on psdm
+    r_psdm.size(-size_sliver).size(size_sliver)
 
     s_psdm = cell.shapes(idx_psdm)
     s_psdm.clear()
